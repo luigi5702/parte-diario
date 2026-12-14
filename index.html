@@ -75,11 +75,20 @@
     const carga = document.getElementById('carga');
     document.getElementById('enlaceDirecto').href = APP_URL;
 
-    marco.addEventListener('load', function () {
-      carga.classList.add('oculto');
-      setTimeout(() => carga.remove(), 400);
-    });
-    marco.src = APP_URL;
+   const ua = navigator.userAgent;
+    const esIOS = /iPad|iPhone|iPod/.test(ua) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const esSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+
+    if (esIOS || esSafari) {
+      window.location.replace(APP_URL);
+    } else {
+      marco.addEventListener('load', function () {
+        carga.classList.add('oculto');
+        setTimeout(() => carga.remove(), 400);
+      });
+      marco.src = APP_URL;
+    }
 
     // Si en 20 s no cargó (mala señal en campo), mostrar opción de abrir directo
     setTimeout(function () {
