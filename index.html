@@ -1,0 +1,95 @@
+	<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Parte Diario</title>
+
+  <!-- Configuración de app instalable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1B365D">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+  <!-- iPhone / iPad: ícono a pantalla completa y modo app -->
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Parte Diario">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #1B365D;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      overflow: hidden;
+    }
+    body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+    #app {
+      display: block; border: 0; width: 100%;
+      height: 100%; height: 100dvh;
+      background: #F2F4F6;
+    }
+    #carga {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; background: #1B365D; color: #fff; text-align: center; padding: 24px;
+      transition: opacity .3s;
+    }
+    #carga img { width: 96px; height: 96px; border-radius: 22px; }
+    .spinner {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.3); border-top-color: #F2A900;
+      animation: giro .8s linear infinite;
+    }
+    @keyframes giro { to { transform: rotate(360deg); } }
+    #ayuda { display: none; font-size: 14px; opacity: .9; max-width: 320px; }
+    #ayuda a {
+      display: inline-block; margin-top: 10px; padding: 10px 16px; border-radius: 6px;
+      background: #F2A900; color: #1B365D; font-weight: 700; text-decoration: none;
+    }
+    .oculto { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="carga">
+    <img src="icon-192.png" alt="">
+    <div class="spinner"></div>
+    <div>Cargando Parte Diario…</div>
+    <div id="ayuda">
+      La conexión está lenta o la app no pudo abrirse aquí.
+      <br><a id="enlaceDirecto" href="#" target="_blank" rel="noopener">Abrir directamente</a>
+    </div>
+  </div>
+
+  <iframe id="app" title="Parte Diario de Equipos"
+          allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+  <script>
+    /* =====================================================================
+       PEGA AQUÍ la URL de tu implementación de Apps Script (termina en /exec)
+       ===================================================================== */
+    const APP_URL = 'https://script.google.com/macros/s/AKfycbyU26BGiKZoYdfWOWb74Af7GXElutlEpQR8eoQ2MNdu2DNkohFbw7DvcaYW7P3Vqo6t/exec';
+
+    const marco = document.getElementById('app');
+    const carga = document.getElementById('carga');
+    document.getElementById('enlaceDirecto').href = APP_URL;
+
+    marco.addEventListener('load', function () {
+      carga.classList.add('oculto');
+      setTimeout(() => carga.remove(), 400);
+    });
+    marco.src = APP_URL;
+
+    // Si en 20 s no cargó (mala señal en campo), mostrar opción de abrir directo
+    setTimeout(function () {
+      if (document.body.contains(carga)) document.getElementById('ayuda').style.display = 'block';
+    }, 20000);
+
+    // Registro del service worker (necesario para "Instalar aplicación")
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</body>
+</html>
