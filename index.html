@@ -75,13 +75,33 @@
     const carga = document.getElementById('carga');
     document.getElementById('enlaceDirecto').href = APP_URL;
 
-   const ua = navigator.userAgent;
+       // iPhone/iPad (cualquier navegador) y Safari de Mac bloquean las cookies de Google
+    // dentro de un iframe y Apps Script responde "401". En esos equipos se abre la app
+    // directamente; el ícono instalado sigue siendo el de esta página.
+    const ua = navigator.userAgent;
     const esIOS = /iPad|iPhone|iPod/.test(ua) ||
                   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const esSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
 
-    if (esIOS || esSafari) {
+    const abiertaComoApp = window.navigator.standalone === true ||
+                           window.matchMedia('(display-mode: standalone)').matches;
+
+    if ((esIOS || esSafari) && abiertaComoApp) {
+      // Abierta desde el ícono de la pantalla de inicio: entrar directo a la app
       window.location.replace(APP_URL);
+    } else if (esIOS || esSafari) {
+      // Abierta en el navegador: quedarse en ESTA página para que
+      // "Agregar a pantalla de inicio" tome el ícono y la dirección correctos
+      carga.innerHTML =
+        '<img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:26px">' +
+        '<div style="font-size:20px;font-weight:700">Parte Diario de Equipos</div>' +
+        '<a href="' + APP_URL + '" style="display:inline-block;padding:14px 22px;border-radius:8px;' +
+        'background:#F2A900;color:#1B365D;font-weight:700;text-decoration:none;font-size:17px">' +
+        'Abrir Parte Diario</a>' +
+        '<div style="font-size:14px;opacity:.9;max-width:300px;line-height:1.5">' +
+        '<b>Para instalar en este iPhone:</b><br>' +
+        'toca <b>Compartir</b> y luego ' +
+        '<b>Agregar a pantalla de inicio</b>, <u>estando en esta pantalla</u>.</div>';
     } else {
       marco.addEventListener('load', function () {
         carga.classList.add('oculto');
