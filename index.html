@@ -1,4 +1,4 @@
-	<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -75,7 +75,7 @@
     const carga = document.getElementById('carga');
     document.getElementById('enlaceDirecto').href = APP_URL;
 
-       // iPhone/iPad (cualquier navegador) y Safari de Mac bloquean las cookies de Google
+    // iPhone/iPad (cualquier navegador) y Safari de Mac bloquean las cookies de Google
     // dentro de un iframe y Apps Script responde "401". En esos equipos se abre la app
     // directamente; el ícono instalado sigue siendo el de esta página.
     const ua = navigator.userAgent;
@@ -114,6 +114,17 @@
     setTimeout(function () {
       if (document.body.contains(carga)) document.getElementById('ayuda').style.display = 'block';
     }, 20000);
+
+    // Comunicación con la app: confirma que está dentro de la página puente y permite
+    // recargarla cuando hay una versión nueva publicada.
+    window.addEventListener('message', function (ev) {
+      const d = ev.data || {};
+      if (d.tipo === 'pd-hola' && ev.source) {
+        ev.source.postMessage({ tipo: 'pd-puente' }, '*');
+      } else if (d.tipo === 'pd-recargar') {
+        marco.src = APP_URL + (APP_URL.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+      }
+    });
 
     // Registro del service worker (necesario para "Instalar aplicación")
     if ('serviceWorker' in navigator) {
