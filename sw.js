@@ -1,7 +1,7 @@
 /* Service worker mínimo de la página puente "Parte Diario".
    Guarda solo la página puente y sus íconos; la app de Apps Script
    (script.google.com) siempre se carga en línea y no se toca aquí. */
-const CACHE = 'parte-diario-v3';
+const CACHE = 'parte-diario-v4';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-192.png', 'maskable-512.png'];
 
 self.addEventListener('install', (e) => {
