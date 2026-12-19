@@ -118,14 +118,59 @@
 
     // Comunicación con la app: confirma que está dentro de la página puente y permite
     // recargarla cuando hay una versión nueva publicada.
+    // Avisos del equipo (notificaciones del sistema): la app está dentro de un iframe de Google y no puede
+    // mostrarlas; las muestra esta página con su service worker. Solo se aceptan mensajes de Google.
+    const deGoogle = (o) => /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(String(o || ''));
+    const soporteAvisos = () => 'Notification' in window && 'serviceWorker' in navigator;
+    const estadoAvisos = () => ({ tipo: 'pd-avisos-estado', soporte: soporteAvisos(), permiso: soporteAvisos() ? Notification.permission : 'no' });
+    let fuenteApp = null, avisoPendiente = null;
+    try {                                                     // se abrió tocando un aviso con la app cerrada
+      const q = new URLSearchParams(location.search).get('aviso');
+      if (q) { avisoPendiente = JSON.parse(q); history.replaceState(null, '', location.pathname); }
+    } catch (e) { avisoPendiente = null; }
+    function enviarALaApp(msg) {
+      if (fuenteApp) { try { fuenteApp.postMessage(msg, '*'); return; } catch (e) { /* se recargó */ } }
+      // Sin respuesta previa: se envía a todos los marcos de la app (Google anida 2 niveles)
+      const recorrer = (w, n) => { try { w.postMessage(msg, '*'); for (let i = 0; n < 3 && i < w.frames.length; i++) recorrer(w.frames[i], n + 1); } catch (e) { /* nada */ } };
+      if (marco.contentWindow) recorrer(marco.contentWindow, 0);
+    }
+
     window.addEventListener('message', function (ev) {
       const d = ev.data || {};
       if (d.tipo === 'pd-hola' && ev.source) {
-        ev.source.postMessage({ tipo: 'pd-puente' }, '*');
+        if (deGoogle(ev.origin)) fuenteApp = ev.source;
+        ev.source.postMessage({ tipo: 'pd-puente', avisos: estadoAvisos() }, '*');
+        if (avisoPendiente && deGoogle(ev.origin)) { const p = avisoPendiente; avisoPendiente = null; setTimeout(() => enviarALaApp(Object.assign({ tipo: 'pd-avisos-ir' }, p)), 1500); }
       } else if (d.tipo === 'pd-recargar') {
         marco.src = APP_URL + (APP_URL.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+      } else if (!deGoogle(ev.origin)) {
+        return;
+      } else if (d.tipo === 'pd-avisos-estado') {
+        fuenteApp = ev.source;
+        ev.source.postMessage(estadoAvisos(), '*');
+      } else if (d.tipo === 'pd-avisos-activar') {
+        fuenteApp = ev.source;
+        if (!soporteAvisos()) { ev.source.postMessage(estadoAvisos(), '*'); return; }
+        const src = ev.source;
+        Promise.resolve(Notification.permission === 'default' ? Notification.requestPermission() : Notification.permission)
+          .then(function () { src.postMessage(estadoAvisos(), '*'); }, function () { src.postMessage(estadoAvisos(), '*'); });
+      } else if (d.tipo === 'pd-avisos-mostrar') {
+        fuenteApp = ev.source;
+        if (!soporteAvisos() || Notification.permission !== 'granted') return;
+        const opciones = { body: String(d.texto || ''), icon: 'icon-192.png', badge: 'icon-48.png', tag: String(d.id || ''),
+          requireInteraction: d.urgente === true, data: { id: d.id, ira: d.ira || '', obra: d.obra || '' } };
+        navigator.serviceWorker.ready
+          .then((reg) => reg.showNotification(String(d.titulo || 'Parte Diario'), opciones))
+          .catch(() => { try { new Notification(String(d.titulo || 'Parte Diario'), opciones); } catch (e) { /* nada */ } });
       }
     });
+    // Al tocar un aviso, el service worker avisa a esta página y ella le pasa el destino a la app
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        const d = ev.data || {};
+        if (d.tipo === 'pd-avisos-ir') enviarALaApp(d);
+      });
+    }
 
     // Registro del service worker (necesario para "Instalar aplicación")
     if ('serviceWorker' in navigator) {
