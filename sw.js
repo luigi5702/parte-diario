@@ -1,7 +1,7 @@
 /* Service worker mínimo de la página puente "Parte Diario".
    Guarda solo la página puente y sus íconos; la app de Apps Script
    (script.google.com) siempre se carga en línea y no se toca aquí. */
-const CACHE = 'parte-diario-v6';            // v6: íconos y colores INCIMI
+const CACHE = 'parte-diario-v7';            // v7: logo de carga incrustado (no se corta en iPhone)
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-192.png', 'maskable-512.png', 'apple-touch-icon.png', 'icon-32.png', 'icon-48.png'];
 
 self.addEventListener('install', (e) => {
