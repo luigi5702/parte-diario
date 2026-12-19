@@ -1,311 +1,136 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <title>Caja Chica · INCIMI</title>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Rendición de Caja Chica · INCIMI S.A.C.">
-  <meta name="theme-color" content="#141310">
+  <title>Parte Diario · INCIMI</title>
 
-  <!-- PWA / Android -->
+  <!-- Configuración de app instalable -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+  <meta name="theme-color" content="#141310">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
-  <!-- iPhone / iPad -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Caja Chica">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- iPhone / iPad: ícono a pantalla completa y modo app -->
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Parte Diario">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <style>
-    :root{
-      --azul:#2B2618; --azul-2:#141310; --navy:#1C1B17;
-      --txt:#1C1B17; --gris:#5E5A50; --borde:#DDD6C4;
-      --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #141310;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      overflow: hidden;
     }
-    *{box-sizing:border-box}
-    html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Roboto,-apple-system,Arial,sans-serif;color:var(--txt);
-      background:#F5F1E6}
-    [hidden]{display:none!important}
-
-    /* Franja de color bajo la barra de estado (iPhone con notch / Android) */
-    .statusbar{position:fixed;top:0;left:0;right:0;height:var(--safe-top);background:var(--azul);z-index:3}
-
-    /* La app de Apps Script ocupa toda la pantalla */
-    #app{position:fixed;top:var(--safe-top);left:0;right:0;bottom:0;width:100%;height:calc(100% - var(--safe-top));border:0;background:transparent;z-index:1}
-
-    /* Pantalla de carga */
-    .splash{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;
-      background:radial-gradient(circle at 90% 0%,rgba(231,187,26,.40),rgba(231,187,26,0) 50%),linear-gradient(115deg,#141310 0%,#2B2618 55%,#5A4A12 100%);
-      color:#fff;text-align:center;transition:opacity .45s ease}
-    .splash.fuera{opacity:0;pointer-events:none}
-    .logo{background:transparent}
-    .logo img{height:104px;display:block}
-    .splash h1{margin:6px 0 0;font-size:23px;font-weight:800}
-    .splash p{margin:0;font-size:14px;color:#E7BB1A;font-weight:600}
-    .spin{width:38px;height:38px;border:4px solid rgba(255,255,255,.3);border-top-color:#E7BB1A;border-radius:50%;animation:g .8s linear infinite;margin-top:8px}
-    @keyframes g{to{transform:rotate(360deg)}}
-    .aviso{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:14px 16px;max-width:320px;font-size:14px;line-height:1.4}
-    .btn{border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}
-    .btn-blanco{background:#fff;color:#1C1B17}
-    .btn-azul{background:linear-gradient(180deg,#F5CF45 0%,#E7BB1A 55%,#D2A30E 100%);color:#1C1B17}
-    .btn-texto{background:transparent;color:var(--gris);font-weight:600}
-    .pie{position:absolute;bottom:calc(18px + var(--safe-bot));font-size:12px;color:rgba(255,255,255,.75)}
-
-    /* Aviso de instalación */
-    .instalar{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-bot));z-index:4;display:flex;align-items:center;gap:12px;
-      background:rgba(255,255,255,.92);border:1px solid #fff;border-radius:18px;padding:12px 12px 12px 14px;
-      box-shadow:0 12px 34px rgba(40,30,5,.25);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:sube .35s ease-out}
-    @keyframes sube{from{transform:translateY(20px);opacity:0}}
-    .instalar img{width:44px;height:44px;border-radius:12px;flex:0 0 auto}
-    .instalar .txt{flex:1;font-size:13px;line-height:1.35;color:var(--gris)}
-    .instalar b{display:block;color:#1C1B17;font-size:14px}
-    .ios-share{display:inline-block;width:16px;height:16px;vertical-align:-3px}
-
-    /* Portada para iPhone/iPad (igual que Parte Diario): sin marco, botón para abrir y guía para "Agregar a Inicio" */
-    .ios{position:fixed;inset:0;z-index:8;background:linear-gradient(115deg,#141310 0%,#2B2618 55%,#5A4A12 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-      gap:18px;padding:24px 28px calc(24px + var(--safe-bot));text-align:center}
-    .ios img{width:164px;height:164px;border-radius:36px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
-    .ios h1{margin:6px 0 0;font-size:24px;font-weight:800}
-    .ios-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:12px;background:#E7BB1A;
-      color:#1C1B17;font-size:19px;font-weight:800;text-decoration:none;border:0;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-    .ios-btn:active{transform:translateY(1px)}
-    .ios p{margin:4px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.95);max-width:340px}
-    .ios u{text-underline-offset:3px}
-    .ios small{font-size:12px;color:rgba(255,255,255,.6)}
-    /* Abierta desde el ícono de inicio: solo ícono + "Cargando…" (como Parte Diario) */
-    .ios .ios-carga{display:none;flex-direction:column;align-items:center;gap:14px}
-    .ios.abriendo .ios-carga{display:flex}
-    .ios.abriendo h1,.ios.abriendo .ios-btn,.ios.abriendo #iosGuia,.ios.abriendo small{display:none}
-    .ios.abriendo img{width:132px;height:132px;border-radius:30px}
-    .ios-carga p{font-size:15px;color:rgba(255,255,255,.9)}
-    .ios-respaldo{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;margin-top:8px}
-
-    /* Aviso de nueva versión de la app instalable */
-    .actualizar{position:fixed;top:calc(var(--safe-top) + 10px);left:50%;transform:translateX(-50%);z-index:6;width:min(520px,calc(100vw - 24px));
-      display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:16px;color:#fff;
-      background:linear-gradient(115deg,#141310 0%,#2B2618 55%,#5A4A12 100%);box-shadow:0 12px 32px rgba(20,19,16,.40);animation:sube .3s ease-out}
-    .actualizar svg{width:22px;height:22px;flex:0 0 auto}
-    .actualizar .txt{flex:1;font-size:13px;line-height:1.3}
-    .actualizar b{display:block;font-size:14px}
+    body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+    #app {
+      display: block; border: 0; width: 100%;
+      height: 100%; height: 100dvh;
+      background: #F5EFDF;
+    }
+    #carga {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; background: linear-gradient(115deg, #141310 0%, #2B2618 55%, #5A4A12 100%); color: #fff; text-align: center; padding: 24px;
+      transition: opacity .3s;
+    }
+    #carga img { width: 96px; height: 96px; border-radius: 22px; }
+    .spinner {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.3); border-top-color: #E7BB1A;
+      animation: giro .8s linear infinite;
+    }
+    @keyframes giro { to { transform: rotate(360deg); } }
+    #ayuda { display: none; font-size: 14px; opacity: .9; max-width: 320px; }
+    #ayuda a {
+      display: inline-block; margin-top: 10px; padding: 10px 16px; border-radius: 6px;
+      background: #E7BB1A; color: #1C1B17; font-weight: 700; text-decoration: none;
+    }
+    .oculto { opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
-  <div class="statusbar"></div>
-
-  <!-- Pantalla de carga / sin conexión -->
-  <div class="splash" id="splash">
-    <div class="logo"><img src="logo-incimi.png" alt="INCIMI S.A.C."></div>
-    <h1>Rendición de Caja Chica</h1>
-    <p>INCIMI S.A.C. · Área de Logística</p>
-    <div class="spin" id="spin"></div>
-    <div class="aviso" id="msgLento" hidden>La conexión está lenta. Seguimos intentando…<br><br>
-      <button class="btn btn-blanco" id="btnReintentar1">Reintentar</button></div>
-    <div class="aviso" id="msgOffline" hidden><b>Sin conexión a internet</b><br>Conéctate a datos o Wi-Fi para registrar rendiciones.<br><br>
-      <button class="btn btn-blanco" id="btnReintentar2">Reintentar</button></div>
-    <button class="btn btn-texto" id="btnPlanBSplash" style="color:rgba(255,255,255,.85);font-size:13px">¿No carga? Abrir directamente</button>
-    <div class="pie">INCIMI S.A.C.</div>
-  </div>
-
-  <!-- Portada iPhone / iPad -->
-  <section class="ios" id="portadaIOS" hidden>
-    <img src="apple-touch-icon.png" alt="Caja Chica INCIMI">
-    <h1>Rendición de Caja Chica</h1>
-    <a class="ios-btn" id="btnAbrirIOS" href="#">Abrir Caja Chica</a>
-    <p id="iosGuia"><b>Para instalar en este iPhone:</b><br>toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>, <u>estando en esta pantalla</u>.</p>
-    <small>INCIMI S.A.C.</small>
-    <div class="ios-carga" aria-live="polite">
-      <div class="spin"></div>
-      <p>Cargando Caja Chica…</p>
-      <button class="ios-respaldo" id="btnRespaldoIOS" hidden>¿No abre? Toca aquí</button>
+  <div id="carga">
+    <img src="icon-192.png" alt="">
+    <div class="spinner"></div>
+    <div>Cargando Parte Diario…</div>
+    <div id="ayuda">
+      La conexión está lenta o la app no pudo abrirse aquí.
+      <br><a id="enlaceDirecto" href="#" target="_blank" rel="noopener">Abrir directamente</a>
     </div>
-  </section>
-
-  <!-- App (Google Apps Script) -->
-  <iframe id="app" title="Rendición de Caja Chica" allow="camera; clipboard-read; clipboard-write; fullscreen"></iframe>
-
-  <!-- Aviso: instalar (Android / escritorio) -->
-  <div class="instalar" id="bannerAndroid" hidden>
-    <img src="icon-96.png" alt="">
-    <div class="txt"><b>Instalar Caja Chica</b>Acceso directo en tu pantalla de inicio.</div>
-    <button class="btn btn-texto" id="btnCerrarA" aria-label="Ahora no">Ahora no</button>
-    <button class="btn btn-azul" id="btnInstalar">Instalar</button>
   </div>
 
-  <!-- Aviso: instalar (iPhone / iPad) -->
-  <div class="instalar" id="bannerIOS" hidden>
-    <img src="icon-96.png" alt="">
-    <div class="txt"><b>Instala la app en tu iPhone</b>Toca
-      <svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="#6B5310" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
-      <b style="display:inline;font-size:13px">Compartir</b> y luego <b style="display:inline;font-size:13px">«Añadir a pantalla de inicio»</b>.</div>
-    <button class="btn btn-texto" id="btnCerrarI" aria-label="Cerrar">✕</button>
-  </div>
-
-  <!-- Aviso: hay una versión nueva de la app instalable -->
-  <div class="actualizar" id="bannerVersion" role="status" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
-    <div class="txt"><b>Nueva versión disponible</b>Toca Actualizar para cargarla.</div>
-    <button class="btn btn-blanco" id="btnVersion">Actualizar</button>
-  </div>
+  <iframe id="app" title="Parte Diario de Equipos"
+          allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
 
   <script>
-  /* =======================================================================
-   *  CONFIGURACIÓN — pega aquí la URL de tu app web (la que termina en /exec)
-   *  Implementar → Gestionar implementaciones → copiar "URL de la aplicación web"
-   * ======================================================================= */
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbwyIRoL-sz1UUG6SeUlcDvaHounDiETjjHtataI8lFjU6VWTIijiU4NZSjyqf_k94ZE/exec';
-  const SEGUNDOS_LENTO = 15;
+    /* =====================================================================
+       PEGA AQUÍ la URL de tu implementación de Apps Script (termina en /exec)
+       ===================================================================== */
+    const APP_URL = 'https://script.google.com/macros/s/AKfycbyU26BGiKZoYdfWOWb74Af7GXElutlEpQR8eoQ2MNdu2DNkohFbw7DvcaYW7P3Vqo6t/exec';
 
-  // Corrige errores comunes al copiar la URL: quita "/u/0/" (varias cuentas) y cambia "/dev" por "/exec"
-  const URL_APP = APP_URL.trim()
-    .replace(/\/macros\/u\/\d+\//, '/macros/')
-    .replace(/\/dev(?=$|[?#])/, '/exec')
-    .replace(/[?#].*$/, '');
+    const marco = document.getElementById('app');
+    const carga = document.getElementById('carga');
+    document.getElementById('enlaceDirecto').href = APP_URL;
 
-  (function () {
-    'use strict';
-    const $ = (id) => document.getElementById(id);
-    const splash = $('splash'), app = $('app');
-    let cargada = false, timerLento = null;
+    // iPhone/iPad (cualquier navegador) y Safari de Mac bloquean las cookies de Google
+    // dentro de un iframe y Apps Script responde "401". En esos equipos se abre la app
+    // directamente; el ícono instalado sigue siendo el de esta página.
+    const ua = navigator.userAgent;
+    const esIOS = /iPad|iPhone|iPod/.test(ua) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const esSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
 
-    const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-    const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const enModoApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const abiertaComoApp = window.navigator.standalone === true ||
+                           window.matchMedia('(display-mode: standalone)').matches;
 
-    function cargar() {
-      if (!navigator.onLine) { mostrarOffline(); return; }
-      cargada = false;
-      $('msgOffline').hidden = true; $('msgLento').hidden = true; $('spin').hidden = false;
-      splash.classList.remove('fuera');
-      clearTimeout(timerLento);
-      timerLento = setTimeout(() => { if (!cargada) $('msgLento').hidden = false; }, SEGUNDOS_LENTO * 1000);
-      app.src = URL_APP + '?app=pwa&v=' + Date.now();
-    }
-
-    function mostrarOffline() {
-      splash.classList.remove('fuera');
-      $('spin').hidden = true; $('msgLento').hidden = true; $('msgOffline').hidden = false;
-    }
-
-    app.addEventListener('load', () => {
-      if (!app.src) return;
-      cargada = true;
-      clearTimeout(timerLento);
-      setTimeout(() => splash.classList.add('fuera'), 250);
-      setTimeout(mostrarAvisoInstalacion, 2500);
-    });
-
-    $('btnReintentar1').addEventListener('click', cargar);
-    $('btnReintentar2').addEventListener('click', cargar);
-    window.addEventListener('online', () => { if (!cargada) cargar(); });
-    window.addEventListener('offline', () => { if (!cargada) mostrarOffline(); });
-
-    /* ---------- Instalación ---------- */
-    let eventoInstalar = null;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); eventoInstalar = e; });
-    window.addEventListener('appinstalled', () => { $('bannerAndroid').hidden = true; guardar('cc_instalada', '1'); });
-
-    function esIOS() {
-      return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    }
-
-    function mostrarAvisoInstalacion() {
-      if (enModoApp || leer('cc_instalada')) return;
-      const ultimo = Number(leer('cc_aviso_cerrado') || 0);
-      if (Date.now() - ultimo < 7 * 24 * 3600 * 1000) return;     // no insistir por 7 días
-      if (eventoInstalar) $('bannerAndroid').hidden = false;
-
-    }
-
-    $('btnInstalar').addEventListener('click', async () => {
-      if (!eventoInstalar) return;
-      eventoInstalar.prompt();
-      const r = await eventoInstalar.userChoice;
-      if (r.outcome === 'accepted') guardar('cc_instalada', '1');
-      eventoInstalar = null;
-      $('bannerAndroid').hidden = true;
-    });
-    const cerrarAviso = (id) => () => { $(id).hidden = true; guardar('cc_aviso_cerrado', String(Date.now())); };
-    $('btnCerrarA').addEventListener('click', cerrarAviso('bannerAndroid'));
-    $('btnCerrarI').addEventListener('click', cerrarAviso('bannerIOS'));
-
-    /* ---------- Actualizaciones ----------
-     * 1) App de Apps Script: la propia app detecta la versión nueva y pide recargar (mensaje 'cc-actualizar').
-     * 2) Archivos de esta página (GitHub): el service worker detecta un sw.js con VERSION nueva.
-     * Mientras haya un registro a medio llenar (mensaje 'cc-estado'), el aviso espera. */
-    let appOcupada = false, paginaNueva = false;
-
-    function deGoogle(origen) {
-      try { const h = new URL(origen).hostname; return h === 'script.google.com' || h.endsWith('.googleusercontent.com'); }
-      catch (e) { return false; }
-    }
-    window.addEventListener('message', (e) => {
-      if (!deGoogle(e.origin) || !e.data || typeof e.data !== 'object') return;
-      if (e.data.tipo === 'cc-estado') { appOcupada = !!e.data.ocupado; mostrarAvisoVersion(); }
-      if (e.data.tipo === 'cc-actualizar') recargarTodo();
-    });
-
-    function mostrarAvisoVersion() { $('bannerVersion').hidden = !(paginaNueva && !appOcupada); }
-
-    function recargarTodo() {
-      $('bannerVersion').hidden = true;
-      splash.classList.remove('fuera'); $('spin').hidden = false;
-      window.location.reload();
-    }
-    $('btnVersion').addEventListener('click', recargarTodo);
-
-    /* ---------- Service worker (instalación + detección de versión nueva) ---------- */
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        const habiaVersion = !!navigator.serviceWorker.controller;   // false en la primera visita
-        navigator.serviceWorker.register('sw.js').then((reg) => {
-          reg.addEventListener('updatefound', () => {
-            const nuevo = reg.installing;
-            if (!nuevo) return;
-            nuevo.addEventListener('statechange', () => {
-              // Solo es "actualización" si ya había una versión anterior controlando la página
-              if (nuevo.state === 'activated' && habiaVersion) { paginaNueva = true; mostrarAvisoVersion(); }
-            });
-          });
-          const revisar = () => reg.update().catch(() => {});
-          setInterval(revisar, 30 * 60 * 1000);
-          document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
-        }).catch(() => {});
+    if ((esIOS || esSafari) && abiertaComoApp) {
+      // Abierta desde el ícono de la pantalla de inicio: entrar directo a la app
+      window.location.replace(APP_URL);
+    } else if (esIOS || esSafari) {
+      // Abierta en el navegador: quedarse en ESTA página para que
+      // "Agregar a pantalla de inicio" tome el ícono y la dirección correctos
+      carga.innerHTML =
+        '<img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:26px">' +
+        '<div style="font-size:20px;font-weight:700">Parte Diario de Equipos</div><div style="font-size:14px;color:#E7BB1A;font-weight:600;margin-top:-8px">INCIMI S.A.C.</div>' +
+        '<a href="' + APP_URL + '" style="display:inline-block;padding:14px 22px;border-radius:8px;' +
+        'background:#E7BB1A;color:#1C1B17;font-weight:700;text-decoration:none;font-size:17px">' +
+        'Abrir Parte Diario</a>' +
+        '<div style="font-size:14px;opacity:.9;max-width:300px;line-height:1.5">' +
+        '<b>Para instalar en este iPhone:</b><br>' +
+        'toca <b>Compartir</b> y luego ' +
+        '<b>Agregar a pantalla de inicio</b>, <u>estando en esta pantalla</u>.</div>';
+    } else {
+      marco.addEventListener('load', function () {
+        carga.classList.add('oculto');
+        setTimeout(() => carga.remove(), 400);
       });
+      marco.src = APP_URL;
     }
 
-    /* ---------- iPhone / iPad: portada sin marco (como Parte Diario) ----------
-       En iOS, Google no deja usar la app dentro de un marco (error 401). Se muestra una portada con
-       el ícono; "Abrir" lleva a la app directamente. Instalando desde esta portada, el acceso
-       directo usa el ícono INCIMI y el nombre "Caja Chica". */
-    function abrirDirecto() { window.location.href = URL_APP; }
-    $('btnAbrirIOS').addEventListener('click', (e) => { e.preventDefault(); abrirDirecto(); });
-    $('btnPlanBSplash').addEventListener('click', abrirDirecto);
+    // Si en 20 s no cargó (mala señal en campo), mostrar opción de abrir directo
+    setTimeout(function () {
+      if (document.body.contains(carga)) document.getElementById('ayuda').style.display = 'block';
+    }, 20000);
 
-    if (esIOS()) {
-      splash.classList.add('fuera');
-      $('portadaIOS').hidden = false;
-      if (enModoApp) {
-        // Abierta desde el ícono de inicio: solo ícono + "Cargando…" y entra directo a la app
-        $('portadaIOS').classList.add('abriendo');
-        const ir = () => window.location.replace(URL_APP);
-        setTimeout(ir, 60);
-        // Si iOS vuelve a esta pantalla (botón atrás / app reabierta), entra de nuevo sin mostrar botones
-        window.addEventListener('pageshow', (ev) => { if (ev.persisted) setTimeout(ir, 60); });
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(ir, 300); });
-        setTimeout(() => { $('btnRespaldoIOS').hidden = false; }, 8000);
-        $('btnRespaldoIOS').addEventListener('click', ir);
+    // Comunicación con la app: confirma que está dentro de la página puente y permite
+    // recargarla cuando hay una versión nueva publicada.
+    window.addEventListener('message', function (ev) {
+      const d = ev.data || {};
+      if (d.tipo === 'pd-hola' && ev.source) {
+        ev.source.postMessage({ tipo: 'pd-puente' }, '*');
+      } else if (d.tipo === 'pd-recargar') {
+        marco.src = APP_URL + (APP_URL.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
       }
-      return;
-    }
+    });
 
-    cargar();
-  })();
+    // Registro del service worker (necesario para "Instalar aplicación")
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
   </script>
 </body>
 </html>
