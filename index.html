@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CSA CHUCCHIS - Partes Diarios</title>
+  <title>Parte Diario · INCIMI</title>
 
   <!-- Configuración de app instalable -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#1B365D">
+  <meta name="theme-color" content="#141310">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
   <!-- iPhone / iPad: ícono a pantalla completa y modo app -->
-  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Parte Diario">
@@ -20,7 +21,7 @@
   <style>
     html, body {
       margin: 0; padding: 0; height: 100%;
-      background: #1B365D;
+      background: #141310;
       font-family: "Segoe UI", Calibri, Arial, sans-serif;
       overflow: hidden;
     }
@@ -28,25 +29,25 @@
     #app {
       display: block; border: 0; width: 100%;
       height: 100%; height: 100dvh;
-      background: #F2F4F6;
+      background: #F5EFDF;
     }
     #carga {
       position: fixed; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 16px; background: #1B365D; color: #fff; text-align: center; padding: 24px;
+      gap: 16px; background: linear-gradient(115deg, #141310 0%, #2B2618 55%, #5A4A12 100%); color: #fff; text-align: center; padding: 24px;
       transition: opacity .3s;
     }
     #carga img { width: 96px; height: 96px; border-radius: 22px; }
     .spinner {
       width: 32px; height: 32px; border-radius: 50%;
-      border: 3px solid rgba(255,255,255,.3); border-top-color: #F2A900;
+      border: 3px solid rgba(255,255,255,.3); border-top-color: #E7BB1A;
       animation: giro .8s linear infinite;
     }
     @keyframes giro { to { transform: rotate(360deg); } }
     #ayuda { display: none; font-size: 14px; opacity: .9; max-width: 320px; }
     #ayuda a {
       display: inline-block; margin-top: 10px; padding: 10px 16px; border-radius: 6px;
-      background: #F2A900; color: #1B365D; font-weight: 700; text-decoration: none;
+      background: #E7BB1A; color: #1C1B17; font-weight: 700; text-decoration: none;
     }
     .oculto { opacity: 0; pointer-events: none; }
   </style>
@@ -94,9 +95,9 @@
       // "Agregar a pantalla de inicio" tome el ícono y la dirección correctos
       carga.innerHTML =
         '<img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:26px">' +
-        '<div style="font-size:20px;font-weight:700">Parte Diario de Equipos</div>' +
+        '<div style="font-size:20px;font-weight:700">Parte Diario de Equipos</div><div style="font-size:14px;color:#E7BB1A;font-weight:600;margin-top:-8px">INCIMI S.A.C.</div>' +
         '<a href="' + APP_URL + '" style="display:inline-block;padding:14px 22px;border-radius:8px;' +
-        'background:#F2A900;color:#1B365D;font-weight:700;text-decoration:none;font-size:17px">' +
+        'background:#E7BB1A;color:#1C1B17;font-weight:700;text-decoration:none;font-size:17px">' +
         'Abrir Parte Diario</a>' +
         '<div style="font-size:14px;opacity:.9;max-width:300px;line-height:1.5">' +
         '<b>Para instalar en este iPhone:</b><br>' +
